@@ -1,14 +1,27 @@
+// ---------- Config ----------
 const featureRequestApi = "https://formspree.io/f/mvkorbjr";
-const waitlistApi = "https://formspree.io/f/xbgjyavz";
 
+// Paddle: fill these in from your Paddle dashboard.
+// Each price must be a recurring price with a card-required trial period.
+const PADDLE_CONFIG = {
+    environment: "sandbox", // change to "production" when you go live
+    token: "REPLACE_WITH_CLIENT_SIDE_TOKEN",
+    priceIds: {
+        starter: "pri_REPLACE_STARTER",
+        growth: "pri_REPLACE_GROWTH",
+        scale: "pri_REPLACE_SCALE"
+    }
+};
+
+// ---------- Analytics ----------
 function trackEvent(eventName, params = {}) {
     if (typeof window.gtag === "function") {
         window.gtag("event", eventName, params);
     }
 }
 
-// Track all primary CTA clicks.
-document.querySelectorAll('a[href="#cta"]').forEach((btn) => {
+// Primary CTA clicks (header + hero buttons that scroll to pricing).
+document.querySelectorAll("a[data-cta]").forEach((btn) => {
     btn.addEventListener("click", () => {
         trackEvent("cta_click", {
             location: btn.textContent.trim().toLowerCase().replace(/\s+/g, " ")
@@ -16,8 +29,8 @@ document.querySelectorAll('a[href="#cta"]').forEach((btn) => {
     });
 });
 
-// Track navigation intent separately from primary CTA clicks.
-document.querySelectorAll('a[href="#features"], a[href="#how-it-works"], a[href="#pricing"], a[href="#faq"], a[href="#request"]').forEach((link) => {
+// Navigation intent, tracked separately from primary CTA clicks.
+document.querySelectorAll('a[href="#features"], a[href="#how-it-works"], a[href="#pricing"]:not([data-cta]), a[href="#request"]').forEach((link) => {
     link.addEventListener("click", () => {
         trackEvent("section_navigation", {
             section: link.getAttribute("href").replace("#", "")
@@ -25,15 +38,72 @@ document.querySelectorAll('a[href="#features"], a[href="#how-it-works"], a[href=
     });
 });
 
+// ---------- Paddle pre-order checkout ----------
+const preorderMsg = document.getElementById("preorder-msg");
+const PREORDER_SUCCESS_TEXT = preorderMsg ? preorderMsg.textContent : "";
+let paddleReady = false;
+
+function showPreorderMsg(text) {
+    if (!preorderMsg) return;
+    preorderMsg.textContent = text;
+    preorderMsg.hidden = false;
+}
+
+function initPaddle() {
+    if (typeof window.Paddle === "undefined") {
+        console.warn("Paddle.js did not load. Checkout is disabled.");
+        return;
+    }
+    if (PADDLE_CONFIG.token.indexOf("REPLACE") === 0) {
+        console.warn("Paddle token is not set in index.js. Checkout is disabled.");
+        return;
+    }
+    try {
+        if (PADDLE_CONFIG.environment === "sandbox") {
+            window.Paddle.Environment.set("sandbox");
+        }
+        window.Paddle.Initialize({
+            token: PADDLE_CONFIG.token,
+            eventCallback: function (e) {
+                if (e.name === "checkout.completed") {
+                    const plan = e.data && e.data.custom_data ? e.data.custom_data.plan : undefined;
+                    trackEvent("preorder_completed", { plan: plan });
+                    showPreorderMsg(PREORDER_SUCCESS_TEXT);
+                }
+            }
+        });
+        paddleReady = true;
+    } catch (error) {
+        console.error("Paddle init error:", error);
+    }
+}
+
+initPaddle();
+
+document.querySelectorAll("[data-paddle-plan]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const plan = btn.getAttribute("data-paddle-plan");
+        trackEvent("pricing_cta_click", { plan: plan });
+
+        const priceId = PADDLE_CONFIG.priceIds[plan];
+        if (!paddleReady || !priceId || priceId.indexOf("REPLACE") !== -1) {
+            showPreorderMsg("Checkout isn't available right now. Please email support@orviton.com and we'll set up your pre-order.");
+            return;
+        }
+
+        window.Paddle.Checkout.open({
+            items: [{ priceId: priceId, quantity: 1 }],
+            customData: { plan: plan }
+        });
+    });
+});
+
+// ---------- Feature request form ----------
 const featureForm = document.getElementById("feature-form");
 const featureFormMsg = document.getElementById("feature-form-msg");
 const featureBtn = document.getElementById("feature-btn");
 const featureBtnText = featureBtn ? featureBtn.textContent : "Submit request";
-
-const waitlistForm = document.getElementById("waitlist-form");
-const waitlistFormMsg = document.getElementById("waitlist-form-msg");
-const waitlistBtn = document.getElementById("waitlist-btn");
-const waitlistBtnText = waitlistBtn ? waitlistBtn.textContent : "Get early access";
 
 if (featureForm) {
     featureForm.addEventListener("submit", async (e) => {
@@ -70,46 +140,13 @@ if (featureForm) {
     });
 }
 
-if (waitlistForm) {
-    waitlistForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        waitlistBtn.disabled = true;
-        waitlistBtn.textContent = "Submitting...";
-        waitlistFormMsg.classList.remove("show", "error");
-
-        try {
-            const res = await fetch(waitlistApi, {
-                method: "POST",
-                headers: { "Accept": "application/json" },
-                body: new FormData(waitlistForm)
-            });
-
-            if (res.ok) {
-                trackEvent("waitlist_signup", { method: "formspree" });
-                waitlistFormMsg.textContent = "You're in. We'll email you when early access opens.";
-                waitlistFormMsg.classList.add("show");
-                waitlistForm.reset();
-            } else {
-                waitlistFormMsg.textContent = "Something went wrong. Please try again in a moment.";
-                waitlistFormMsg.classList.add("show", "error");
-            }
-        } catch (error) {
-            console.error("Waitlist error:", error);
-            waitlistFormMsg.textContent = "Network error. Please check your connection and try again.";
-            waitlistFormMsg.classList.add("show", "error");
-        } finally {
-            waitlistBtn.disabled = false;
-            waitlistBtn.textContent = waitlistBtnText;
-        }
-    });
-}
-
+// ---------- Section dots + scroll reveal ----------
 (function () {
     document.documentElement.classList.add("js-ready");
 
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // dark: true = section has a dark/blue background, so the dots turn light.
     var sectionEls = [
         { id: "hero", dark: true },
         { id: "feature-health", dark: false },
@@ -117,10 +154,8 @@ if (waitlistForm) {
         { id: "feature-smtp", dark: false },
         { id: "feature-reporting", dark: false },
         { id: "how-it-works", dark: false },
-        { id: "pricing", dark: false },
-        { id: "faq", dark: false },
-        { id: "request", dark: true },
-        { id: "cta", dark: true }
+        { id: "pricing", dark: true },
+        { id: "request", dark: true }
     ].map(function (s) {
         s.el = document.getElementById(s.id);
         return s;
@@ -138,9 +173,10 @@ if (waitlistForm) {
 
     if ("IntersectionObserver" in window && sectionEls.length) {
         var current = sectionEls[0].id;
+        // Low threshold so tall sections (like pricing on mobile) still register.
         var spy = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
-                if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                if (entry.isIntersecting) {
                     var match = sectionEls.filter(function (s) { return s.el === entry.target; })[0];
                     if (match) {
                         current = match.id;
@@ -148,7 +184,7 @@ if (waitlistForm) {
                     }
                 }
             });
-        }, { threshold: [0.5] });
+        }, { threshold: [0.35] });
 
         sectionEls.forEach(function (s) { spy.observe(s.el); });
         setActiveSection(current, sectionEls[0].dark);
