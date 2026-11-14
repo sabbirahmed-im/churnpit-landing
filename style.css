@@ -316,3 +316,18 @@ body { line-height: 1.6; }
 .legal-card a { color: var(--blue); text-decoration: underline; }
 .legal-card strong { color: var(--text); }
 @media (max-width: 600px) { .legal-card { padding: 28px 22px; } }
+
+/* ---- mobile overflow fixes ---- */
+/* In flex-column sections an auto-margin .wrap shrinks to its content width (e.g. 3 x 240px grid = 820px). Force full width. */
+.wrap { width: 100%; }
+.mock-smtp-row { flex-wrap: wrap; gap: 4px 12px; }
+.mock-smtp-value { overflow-wrap: anywhere; }
+.monitor-foot { flex-wrap: wrap; gap: 6px 12px; }
+.launch-note { max-width: 100%; }
+@media (max-width: 480px) {
+  .wrap { padding: 0 20px; }
+  .mock-card { padding: 24px 20px; }
+  .launch-note { border-radius: 16px; }
+}
+.hero-discount { display: inline-block; text-align: center; line-height: 1.4; }
+@media (max-width: 480px) { .hero-discount { border-radius: 18px; } }
