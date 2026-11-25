@@ -1,8 +1,8 @@
-// ---------- Config ----------
+// ---------- settings ----------
 const featureRequestApi = "https://formspree.io/f/mvkorbjr";
 
-// Paddle: fill these in from your Paddle dashboard.
-// Each price must be a recurring price with a card-required trial period.
+// paddle: fill these in from your paddle dashboard.
+// each price must be a recurring price with a card-required trial period.
 const PADDLE_CONFIG = {
     environment: "sandbox", // change to "production" when you go live
     token: "REPLACE_WITH_CLIENT_SIDE_TOKEN",
@@ -13,34 +13,38 @@ const PADDLE_CONFIG = {
     }
 };
 
-// ---------- Analytics ----------
-function trackEvent(eventName, params = {}) {
+
+// ---------- google analytics ----------
+function trackEvent(eventName, params) {
     if (typeof window.gtag === "function") {
-        window.gtag("event", eventName, params);
+        window.gtag("event", eventName, params || {});
     }
 }
 
-// Primary CTA clicks (header + hero buttons that scroll to pricing).
-document.querySelectorAll("a[data-cta]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+// clicks on the main buttons (header and hero)
+document.querySelectorAll("a[data-cta]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
         trackEvent("cta_click", {
             location: btn.textContent.trim().toLowerCase().replace(/\s+/g, " ")
         });
     });
 });
 
-// Navigation intent, tracked separately from primary CTA clicks.
-document.querySelectorAll('a[href="#features"], a[href="#how-it-works"], a[href="#pricing"]:not([data-cta]), a[href="#request"]').forEach((link) => {
-    link.addEventListener("click", () => {
+// clicks on menu links, counted separately from the main buttons
+var menuLinks = 'a[href="#features"], a[href="#how-it-works"], a[href="#pricing"]:not([data-cta]), a[href="#request"]';
+
+document.querySelectorAll(menuLinks).forEach(function (link) {
+    link.addEventListener("click", function () {
         trackEvent("section_navigation", {
             section: link.getAttribute("href").replace("#", "")
         });
     });
 });
 
-// ---------- Paddle pre-order checkout ----------
+
+// ---------- paddle checkout ----------
 const preorderMsg = document.getElementById("preorder-msg");
-const PREORDER_SUCCESS_TEXT = preorderMsg ? preorderMsg.textContent : "";
+const successText = preorderMsg ? preorderMsg.textContent : "";
 let paddleReady = false;
 
 function showPreorderMsg(text) {
@@ -49,44 +53,53 @@ function showPreorderMsg(text) {
     preorderMsg.hidden = false;
 }
 
-function initPaddle() {
+function startPaddle() {
     if (typeof window.Paddle === "undefined") {
-        console.warn("Paddle.js did not load. Checkout is disabled.");
+        console.warn("Paddle.js did not load, checkout is off.");
         return;
     }
+
     if (PADDLE_CONFIG.token.indexOf("REPLACE") === 0) {
-        console.warn("Paddle token is not set in index.js. Checkout is disabled.");
+        console.warn("Paddle token is not set in index.js, checkout is off.");
         return;
     }
+
     try {
         if (PADDLE_CONFIG.environment === "sandbox") {
             window.Paddle.Environment.set("sandbox");
         }
+
         window.Paddle.Initialize({
             token: PADDLE_CONFIG.token,
             eventCallback: function (e) {
                 if (e.name === "checkout.completed") {
-                    const plan = e.data && e.data.custom_data ? e.data.custom_data.plan : undefined;
+                    var plan;
+                    if (e.data && e.data.custom_data) {
+                        plan = e.data.custom_data.plan;
+                    }
                     trackEvent("preorder_completed", { plan: plan });
-                    showPreorderMsg(PREORDER_SUCCESS_TEXT);
+                    showPreorderMsg(successText);
                 }
             }
         });
+
         paddleReady = true;
     } catch (error) {
-        console.error("Paddle init error:", error);
+        console.error("Paddle error:", error);
     }
 }
 
-initPaddle();
+startPaddle();
 
-document.querySelectorAll("[data-paddle-plan]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
+document.querySelectorAll("[data-paddle-plan]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
         e.preventDefault();
-        const plan = btn.getAttribute("data-paddle-plan");
+
+        var plan = btn.getAttribute("data-paddle-plan");
+        var priceId = PADDLE_CONFIG.priceIds[plan];
+
         trackEvent("pricing_cta_click", { plan: plan });
 
-        const priceId = PADDLE_CONFIG.priceIds[plan];
         if (!paddleReady || !priceId || priceId.indexOf("REPLACE") !== -1) {
             showPreorderMsg("Checkout isn't available right now. Please email support@orviton.com and we'll set up your pre-order.");
             return;
@@ -99,14 +112,16 @@ document.querySelectorAll("[data-paddle-plan]").forEach((btn) => {
     });
 });
 
-// ---------- Feature request form ----------
+
+// ---------- feature request form ----------
 const featureForm = document.getElementById("feature-form");
 const featureFormMsg = document.getElementById("feature-form-msg");
 const featureBtn = document.getElementById("feature-btn");
-const featureBtnText = featureBtn ? featureBtn.textContent : "Submit request";
 
 if (featureForm) {
-    featureForm.addEventListener("submit", async (e) => {
+    var btnText = featureBtn.textContent;
+
+    featureForm.addEventListener("submit", async function (e) {
         e.preventDefault();
 
         featureBtn.disabled = true;
@@ -114,7 +129,7 @@ if (featureForm) {
         featureFormMsg.classList.remove("show", "error");
 
         try {
-            const res = await fetch(featureRequestApi, {
+            var res = await fetch(featureRequestApi, {
                 method: "POST",
                 headers: { "Accept": "application/json" },
                 body: new FormData(featureForm)
@@ -133,75 +148,73 @@ if (featureForm) {
             console.error("Feature request error:", error);
             featureFormMsg.textContent = "Network error. Please check your connection and try again.";
             featureFormMsg.classList.add("show", "error");
-        } finally {
-            featureBtn.disabled = false;
-            featureBtn.textContent = featureBtnText;
         }
+
+        featureBtn.disabled = false;
+        featureBtn.textContent = btnText;
     });
 }
 
-// ---------- Section dots + scroll reveal ----------
-(function () {
-    document.documentElement.classList.add("js-ready");
 
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ---------- side dots and fade in ----------
+document.documentElement.classList.add("js-ready");
 
-    // dark: true = section has a dark/blue background, so the dots turn light.
-    var sectionEls = [
-        { id: "hero", dark: true },
-        { id: "feature-health", dark: false },
-        { id: "feature-payments", dark: false },
-        { id: "feature-smtp", dark: false },
-        { id: "feature-reporting", dark: false },
-        { id: "how-it-works", dark: false },
-        { id: "pricing", dark: true },
-        { id: "request", dark: true }
-    ].map(function (s) {
-        s.el = document.getElementById(s.id);
-        return s;
-    }).filter(function (s) { return s.el; });
+var sectionIds = [
+    "hero",
+    "feature-health",
+    "feature-payments",
+    "feature-smtp",
+    "feature-reporting",
+    "how-it-works",
+    "pricing",
+    "request"
+];
 
-    var dotsNav = document.querySelector(".section-dots");
-    var dotLinks = dotsNav ? Array.prototype.slice.call(dotsNav.querySelectorAll("[data-dot]")) : [];
+var dots = document.querySelectorAll("[data-dot]");
 
-    function setActiveSection(id, dark) {
-        dotLinks.forEach(function (a) {
-            a.classList.toggle("active", a.getAttribute("data-section") === id);
+// highlight the dot of the section we are looking at
+function setActiveDot(id) {
+    dots.forEach(function (dot) {
+        dot.classList.toggle("active", dot.getAttribute("data-section") === id);
+    });
+}
+
+var hasObserver = "IntersectionObserver" in window;
+
+if (hasObserver) {
+    var dotWatcher = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                setActiveDot(entry.target.id);
+            }
         });
-        if (dotsNav) dotsNav.classList.toggle("on-dark", !!dark);
-    }
+    }, { threshold: 0.35 });
 
-    if ("IntersectionObserver" in window && sectionEls.length) {
-        var current = sectionEls[0].id;
-        // Low threshold so tall sections (like pricing on mobile) still register.
-        var spy = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    var match = sectionEls.filter(function (s) { return s.el === entry.target; })[0];
-                    if (match) {
-                        current = match.id;
-                        setActiveSection(match.id, match.dark);
-                    }
-                }
-            });
-        }, { threshold: [0.35] });
+    sectionIds.forEach(function (id) {
+        var section = document.getElementById(id);
+        if (section) dotWatcher.observe(section);
+    });
+}
 
-        sectionEls.forEach(function (s) { spy.observe(s.el); });
-        setActiveSection(current, sectionEls[0].dark);
-    }
+// cards fade in when they come into view
+var fadeItems = document.querySelectorAll(".feature-grid, .price-card, .request-card, .steps-list li");
+var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    var revealTargets = document.querySelectorAll(".feature-grid, .price-card, .request-card, .steps-list li");
-    if ("IntersectionObserver" in window && revealTargets.length && !reduceMotion) {
-        var reveal = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("in-view");
-                    reveal.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.2 });
-        revealTargets.forEach(function (el) { reveal.observe(el); });
-    } else {
-        revealTargets.forEach(function (el) { el.classList.add("in-view"); });
-    }
-})();
+if (hasObserver && !reduceMotion) {
+    var fadeWatcher = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("in-view");
+                fadeWatcher.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.2 });
+
+    fadeItems.forEach(function (item) {
+        fadeWatcher.observe(item);
+    });
+} else {
+    fadeItems.forEach(function (item) {
+        item.classList.add("in-view");
+    });
+}
