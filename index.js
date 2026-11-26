@@ -218,3 +218,46 @@ if (hasObserver && !reduceMotion) {
         item.classList.add("in-view");
     });
 }
+
+// ---------- offer popup ----------
+const offerPopup = document.getElementById("offer-popup");
+const oneHour = 60 * 60 * 1000;
+
+function openOfferPopup() {
+    offerPopup.hidden = false;
+    trackEvent("offer_popup_view");
+}
+
+function closeOfferPopup() {
+    offerPopup.hidden = true;
+    localStorage.setItem("offerPopupClosedAt", Date.now());
+}
+
+if (offerPopup) {
+    var closedAt = localStorage.getItem("offerPopupClosedAt");
+
+    // show it again only after one hour
+    if (!closedAt || Date.now() - closedAt > oneHour) {
+        setTimeout(openOfferPopup, 2000);
+    }
+
+    document.getElementById("offer-close").addEventListener("click", closeOfferPopup);
+
+    document.getElementById("offer-cta").addEventListener("click", function () {
+        trackEvent("offer_popup_click");
+        closeOfferPopup();
+    });
+
+    // click on the dark area behind the card
+    offerPopup.addEventListener("click", function (e) {
+        if (e.target === offerPopup) {
+            closeOfferPopup();
+        }
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !offerPopup.hidden) {
+            closeOfferPopup();
+        }
+    });
+}
