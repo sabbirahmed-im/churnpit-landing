@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 
 <script type="application/ld+json">
 {
@@ -102,7 +102,7 @@
       <div class="hero-copy">
         <span class="hero-tag">Customer retention for B2B SaaS teams</span>
         <h1>Customer retention management software that tells you who's <span class="hl">about to leave</span>.</h1>
-        <p class="hero-sub">For B2B SaaS teams who only find out about churn after the customer is already gone, ChurnPit is a customer retention management software that turns your billing and usage data into one health score per account. Unlike a customer success dashboard you have to remember to open, we email you the moment someone's at risk, straight from your own domain.</p>
+        <p class="hero-sub">For B2B SaaS teams who find out about churn too late. ChurnPit turns billing and usage data into one health score per account, then emails you the moment someone's at risk, straight from your own domain, with no dashboard to open.</p>
 
         <span class="hero-discount"><strong>50% off for life</strong>, first 50 users only</span>
 
@@ -166,26 +166,29 @@
     <article class="wrap feature-grid" id="feature-health" aria-labelledby="feature-health-title">
       <div class="feature-copy">
         <div class="feature-label">01 / Health score</div>
-        <h2 id="feature-health-title">One customer health score that tells you who to check on first</h2>
+        <h2 id="feature-health-title">One score that tells you who to check on first</h2>
         <p class="problem">It's hard to know who's about to leave until it's too late.</p>
-        <p>ChurnPit's customer health score pulls together real signals: login gaps, failed payments, and usage drop off, then rolls them into one number per account. Think of it as an account health tracker that updates itself, so you always know who needs a check in first.</p>
+        <p>ChurnPit turns logins, payments and usage into one number per account, so you always know who needs a check-in.</p>
       </div>
       <div class="feature-visual">
         <div class="mock-card card">
-          <div class="mock-row">
+          <span class="mock-tag">Sample data</span>
+          <div class="mock-head">
             <span class="mock-name">Northwind Labs</span>
             <span class="mock-badge">At risk</span>
           </div>
           <div class="mock-gauge">
             <svg viewBox="0 0 120 120">
               <circle cx="60" cy="60" r="50" class="gauge-track" />
-              <circle cx="60" cy="60" r="50" class="gauge-fill" style="stroke-dasharray: 314; stroke-dashoffset: 88;" />
+              <circle cx="60" cy="60" r="50" class="gauge-fill" style="stroke-dasharray: 314; stroke-dashoffset: 226;" />
             </svg>
-            <div class="gauge-number">28</div>
+            <div class="gauge-number"><strong>28</strong><span>out of 100</span></div>
           </div>
-          <div class="mock-row muted"><span>Login gap</span><span>17 days</span></div>
-          <div class="mock-row muted"><span>Payment status</span><span>Failed once</span></div>
-          <p class="mock-note">Preview · sample data</p>
+          <ul class="mock-facts">
+            <li><span>Last login</span><strong>17 days ago</strong></li>
+            <li><span>Latest payment</span><strong>Failed once</strong></li>
+          </ul>
+          <p class="mock-caption">Below 70 means ChurnPit emails this customer from your domain.</p>
         </div>
       </div>
     </article>
@@ -195,20 +198,23 @@
     <article class="wrap feature-grid feature-reverse" id="feature-payments" aria-labelledby="feature-payments-title">
       <div class="feature-copy">
         <div class="feature-label">02 / Failed payment tracking</div>
-        <h2 id="feature-payments-title">Failed payment tracking that stops cancellations before they happen</h2>
-        <p class="problem">A declined card is often the first sign. Most teams don't notice until the account is already gone.</p>
-        <p>ChurnPit handles failed payment tracking on its own, watching every charge and folding it straight into the customer's health score. Paired with billing usage tracking across logins and activity, tracking failed payments stops being a manual chore and payment failures surface the moment they happen.</p>
+        <h2 id="feature-payments-title">Catch failed payments before they become cancellations</h2>
+        <p class="problem">A declined card is often the first sign a customer is leaving.</p>
+        <p>ChurnPit watches every charge and adds failed payments to the health score, so you see the risk the moment it happens.</p>
       </div>
       <div class="feature-visual">
         <div class="mock-card card">
-          <div class="mock-row">
+          <span class="mock-tag">Sample data</span>
+          <div class="mock-head">
             <span class="mock-name">Fenwick &amp; Co</span>
             <span class="mock-badge">Payment failed</span>
           </div>
-          <div class="mock-row muted"><span>Card declined</span><span>2 days ago</span></div>
-          <div class="mock-row muted"><span>Retry attempts</span><span>2 of 3</span></div>
-          <div class="mock-row muted"><span>Health score impact</span><span>-18 pts</span></div>
-          <p class="mock-note">Preview · sample data</p>
+          <p class="mock-big">Card declined 2 days ago</p>
+          <ul class="mock-facts">
+            <li><span>Retries used</span><strong>2 of 3</strong></li>
+            <li><span>Effect on health score</span><strong>-18 points</strong></li>
+          </ul>
+          <p class="mock-caption">A failed payment lowers the health score right away, so you see the risk early.</p>
         </div>
       </div>
     </article>
@@ -218,22 +224,27 @@
     <article class="wrap feature-grid" id="feature-smtp" aria-labelledby="feature-smtp-title">
       <div class="feature-copy">
         <div class="feature-label">03 / Own SMTP</div>
-        <h2 id="feature-smtp-title">Send email from your domain, not a stranger's</h2>
-        <p class="problem">One email is easy to miss. Nothing happens, and the customer quietly leaves.</p>
+        <h2 id="feature-smtp-title">Send alerts from your domain, not a stranger's</h2>
+        <p class="problem">One email is easy to miss, and the customer quietly leaves.</p>
         <ol class="solution-steps">
-          <li>Customer's health score drops below 70</li>
-          <li>ChurnPit sends an email from your own domain</li>
-          <li>They come back? Nothing else happens</li>
-          <li>No response? A second email goes out, also from your domain</li>
-          <li>Still no response? Your team gets notified to step in</li>
+          <li>Health score drops below 70, ChurnPit emails them from your domain</li>
+          <li>No reply? A second email goes out</li>
+          <li>Still nothing? Your team steps in</li>
         </ol>
       </div>
       <div class="feature-visual">
         <div class="mock-card card">
-          <div class="mock-row"><span class="muted">Alert from</span><span>alerts@yourcompany.com</span></div>
-          <div class="mock-row"><span class="muted">Trigger</span><span>Score below 70</span></div>
-          <div class="mock-row"><span class="muted">Status</span><span class="mock-badge">No response, team notified</span></div>
-          <p class="mock-note">Preview · sample data</p>
+          <span class="mock-tag">Sample data</span>
+          <div class="mock-head">
+            <span class="mock-name">Automatic alert email</span>
+            <span class="mock-badge">Team notified</span>
+          </div>
+          <ul class="mock-facts">
+            <li><span>Sent from</span><strong>alerts@yourcompany.com</strong></li>
+            <li><span>Sent when</span><strong>Health score drops below 70</strong></li>
+            <li><span>Customer replied?</span><strong>No, so your team was told</strong></li>
+          </ul>
+          <p class="mock-caption">Emails come from your own domain, so customers recognize you.</p>
         </div>
       </div>
     </article>
@@ -243,20 +254,25 @@
     <article class="wrap feature-grid feature-reverse" id="feature-reporting" aria-labelledby="feature-reporting-title">
       <div class="feature-copy">
         <div class="feature-label">04 / Reporting</div>
-        <h2 id="feature-reporting-title">Straight to your inbox, dashboard optional</h2>
+        <h2 id="feature-reporting-title">Reports in your inbox, dashboard optional</h2>
         <p class="problem">Checking a dashboard every day takes time nobody has.</p>
-        <p>Get a daily report with everyone's score, sent straight to your inbox. Reply to dig into any account.</p>
+        <p>Get a daily report with every score. Reply to dig into any account.</p>
       </div>
       <div class="feature-visual">
         <div class="mock-card card">
-          <div class="mock-row"><strong>3 customers at risk this week</strong></div>
-          <ul class="mock-list">
-            <li><span>Northwind Labs</span><span class="mock-badge">28</span></li>
-            <li><span>Fenwick &amp; Co</span><span class="mock-badge">41</span></li>
-            <li><span>Attic Studio</span><span class="mock-badge watch">57</span></li>
+          <span class="mock-tag">Sample data</span>
+          <div class="mock-head">
+            <span class="mock-name">Report in your inbox</span>
+            <span class="mock-badge watch">Daily</span>
+          </div>
+          <p class="mock-big">3 customers at risk this week</p>
+          <ul class="mock-facts">
+            <li class="mock-cols"><span>Customer</span><span>Health score</span></li>
+            <li><span>Northwind Labs</span><strong>28</strong></li>
+            <li><span>Fenwick &amp; Co</span><strong>41</strong></li>
+            <li><span>Attic Studio</span><strong>57</strong></li>
           </ul>
-          <p class="muted">Dashboard optional. Reply to dig in.</p>
-          <p class="mock-note">Preview · sample data</p>
+          <p class="mock-caption">Reply to the email to dig into any account.</p>
         </div>
       </div>
     </article>
@@ -433,7 +449,7 @@
 </footer>
 
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-<script src="index.js"></script>
+<script src="index.js?v=4"></script>
 
 </body>
 </html>
