@@ -1047,6 +1047,15 @@ h1, h2, h3 {
     font-size: 0.98rem;
 }
 
+/* orange text is hard to read on cream, so the word gets an orange marker instead */
+.offer-body .hl-word {
+    padding: 0 0.25em;
+    border-radius: 6px;
+    background: var(--orange);
+    color: var(--ink);
+    font-weight: 700;
+}
+
 .offer-body .btn { width: 100%; }
 
 .offer-fine {
